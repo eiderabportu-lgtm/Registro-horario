@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro Horario Laboral — RDL 8/2019</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-success: #eaf3de;
+      --bg-warning: #faeeda;
+      --bg-danger: #fcebeb;
+      --bg-info: #e6f1fb;
+      --text: #1a1a1a;
+      --text-secondary: #6b6b68;
+      --text-success: #3b6d11;
+      --text-warning: #854f0b;
+      --text-danger: #a32d2d;
+      --text-info: #185fa5;
+      --border: rgba(0,0,0,0.12);
+      --border-secondary: rgba(0,0,0,0.22);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-success: #173404;
+        --bg-warning: #412402;
+        --bg-danger: #501313;
+        --bg-info: #042c53;
+        --text: #f0ede8;
+        --text-secondary: #9b9890;
+        --text-success: #c0dd97;
+        --text-warning: #fac775;
+        --text-danger: #f7c1c1;
+        --text-info: #b5d4f4;
+        --border: rgba(255,255,255,0.12);
+        --border-secondary: rgba(255,255,255,0.22);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1rem;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .header h1 { font-size: 18px; font-weight: 500; }
+    .header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--bg-success);
+      color: var(--text-success);
+      border: 0.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 0.5px solid var(--border);
+      margin-bottom: 1.5rem;
+      background: var(--bg);
+      padding: 0.5rem 0.5rem 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      overflow-x: auto;
+    }
+
+    .tab {
+      font-size: 13px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      border-radius: 4px 4px 0 0;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+    .tab:hover:not(.active) { background: var(--bg-secondary); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title { font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+
+    .worker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .field label { font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+
+    .field input, .field select {
+      width: 100%;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border-secondary);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--text-info);
+    }
+
+    .clock-display {
+      text-align: center;
+      padding: 1.5rem;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+    }
+
+    .clock-time { font-size: 44px; font-weight: 500; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+    .clock-date { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+
+    .status-out { background: var(--bg-secondary); color: var(--text-secondary); }
+    .status-in { background: var(--bg-success); color: var(--text-success); }
+    .status-break { background: var(--bg-warning); color: var(--text-warning); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .ficha-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+
+    .ficha-btn {
+      padding: 14px 8px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 0.5px solid var(--border-secondary);
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+
+    .ficha-btn small { font-size: 10px; opacity: 0.75; display: block; margin-top: 2px; font-weight: 400; }
+    .ficha-btn:hover { background: var(--bg-secondary); }
+    .ficha-btn.entrada { border-color: var(--text-success); color: var(--text-success); }
+    .ficha-btn.entrada:hover { background: var(--bg-success); }
+    .ficha-btn.descanso { border-color: var(--text-warning); color: var(--text-warning); }
+    .ficha-btn.descanso:hover { background: var(--bg-warning); }
+    .ficha-btn.salida { border-color: var(--text-danger); color: var(--text-danger); }
+    .ficha-btn.salida:hover { background: var(--bg-danger); }
+    .ficha-btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .metric {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metric-val { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .metric-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    td { padding: 8px 8px; border-bottom: 0.5px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+
+    .type-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .type-entrada { background: var(--bg-success); color: var(--text-success); }
+    .type-pausa { background: var(--bg-warning); color: var(--text-warning); }
+    .type-reanuda { background: var(--bg-info); color: var(--text-info); }
+    .type-salida { background: var(--bg-danger); color: var(--text-danger); }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 0.5px solid var(--border-secondary);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .btn:hover { background: var(--bg-secondary); }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-danger { border-color: var(--text-danger); color: var(--text-danger); }
+    .btn-danger:hover { background: var(--bg-danger); }
+    .btn-success { border-color: var(--text-success); color: var(--text-success); }
+    .btn-success:hover { background: var(--bg-success); }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .alerta {
+      background: var(--bg-warning);
+      border: 0.5px solid var(--text-warning);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-warning);
+      margin-bottom: 1rem;
+    }
+
+    .alerta-danger {
+      background: var(--bg-danger);
+      border-color: var(--text-danger);
+      color: var(--text-danger);
+    }
+
+    .legal-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .legal-item:last-child { border-bottom: none; }
+
+    .legal-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .legal-icon.ok { background: var(--bg-success); color: var(--text-success); }
+    .legal-icon.warn { background: var(--bg-warning); color: var(--text-warning); }
+
+    .legal-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .legal-desc { font-size: 12px; color: var(--text-secondary); }
+
+    .empty-state { text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 13px; }
+
+    .firma-info {
+      font-size: 12px;
+      color: var(--text-secondary);
+      border: 0.5px dashed var(--border-secondary);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 8px;
+      line-height: 2;
+    }
+
+    .resumen-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 13px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .resumen-row:last-child { border-bottom: none; font-weight: 500; }
+
+    @media (max-width: 520px) {
+      .worker-grid, .metrics, .ficha-actions { grid-template-columns: 1fr; }
+      .clock-time { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div>
+        <h1>Registro horario laboral</h1>
+        <p>Conforme al RDL 8/2019 y ET art. 34.9</p>
+      </div>
+      <span class="badge">Normativa vigente 2024</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('fichar')">Fichar</button>
+      <button class="tab" onclick="showTab('registros')">Mis registros</button>
+      <button class="tab" onclick="showTab('informe')">Informe mensual</button>
+      <button class="tab" onclick="showTab('legal')">Requisitos legales</button>
+    </div>
+
+    <!-- FICHAR -->
+    <div id="tab-fichar" class="section active">
+      <div class="card">
+        <div class="clock-display">
+          <div class="clock-time" id="clock">00:00:00</div>
+          <div class="clock-date" id="clock-date"></div>
+          <div>
+            <span class="status-badge status-out" id="estado-badge">
+              <span class="dot"></span>
+              <span id="estado-texto">Sin fichar</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="worker-grid">
+          <div class="field">
+            <label>Trabajador/a</label>
+            <input type="text" id="trabajador" placeholder="Nombre y apellidos" value="María García López">
+          </div>
+          <div class="field">
+            <label>DNI / NIE</label>
+            <input type="text" id="dni" placeholder="12345678A" value="12345678A">
+          </div>
+          <div class="field">
+            <label>Departamento</label>
+            <input type="text" id="dpto" placeholder="Dpto. / Área" value="Administración">
+          </div>
+          <div class="field">
+            <label>Centro de trabajo</label>
+            <input type="text" id="centro" placeholder="Sede / Centro" value="Sede central - Bilbao">
+          </div>
+        </div>
+
+        <div class="ficha-actions">
+          <button class="ficha-btn entrada" id="btn-entrada" onclick="fichar('entrada')">
+            Entrada<small>Inicio jornada</small>
+          </button>
+          <button class="ficha-btn descanso" id="btn-pausa" onclick="fichar('pausa')" disabled>
+            Pausa<small>Inicio descanso</small>
+          </button>
+          <button class="ficha-btn descanso" id="btn-reanuda" onclick="fichar('reanuda')" style="display:none;">
+            Reanuda<small>Fin descanso</small>
+          </button>
+          <button class="ficha-btn salida" id="btn-salida" onclick="fichar('salida')" disabled>
+            Salida<small>Fin jornada</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Último registro del día</div>
+        <div id="ultimo-registro" class="empty-state">No hay fichajes hoy todavía.</div>
+      </div>
+
+      <div id="alerta-horas"></div>
+    </div>
+
+    <!-- REGISTROS -->
+    <div id="tab-registros" class="section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+          <div class="card-title" style="margin:0;">Historial de fichajes</div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="limpiarRegistros()">Limpiar</button>
+            <button class="btn btn-success" onclick="exportarCSV()">Exportar CSV</button>
+          </div>
+        </div>
+        <div id="tabla-registros">
+          <div class="empty-state">No hay registros guardados.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFORME -->
+    <div id="tab-informe" class="section">
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-val" id="m-dias">0</div>
+          <div class="metric-lbl">Días trabajados</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-horas">0h 0m</div>
+          <div class="metric-lbl">Horas totales</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-extra">0h 0m</div>
+          <div class="metric-lbl">Horas extra</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumen mensual — <span id="mes-nombre"></span></div>
+        <div id="resumen-contenido" class="empty-state">Sin datos suficientes para el informe.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Firma y conservación (obligatorio)</div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
+          Según el ET art. 34.9, el registro debe ser firmado mensualmente por empresa y trabajador/a,
+          y conservado durante <strong>4 años</strong>.
+        </p>
+        <div class="firma-info">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Firma empresa: ____________________________</span>
+            <span>Fecha: __________</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Firma trabajador/a: _______________________</span>
+            <span>Fecha: __________</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGAL -->
+    <div id="tab-legal" class="section">
+      <div id="alertas-legales"></div>
+
+      <div class="card">
+        <div class="card-title">Requisitos obligatorios — RDL 8/2019</div>
+
+        <div class="legal-item">
+          <div class="legal-icon ok">✓</div>
+          <div>
+            <div class="legal-title">Registro diario de jornada</div>
+            <div class="legal-desc">Obligatorio para todas las empresas. Debe incluir hora de inicio y fin de cada jornada. Base: ET art. 34.9.</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon ok">✓</div>
+          <div>
+            <div class="legal-title">Identificación del trabajador/a</div>
+            <div class="legal-desc">Nombre completo, DNI/NIE, centro de trabajo y departamento deben quedar registrados en cada ficha.</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon ok">✓</div>
+          <div>
+            <div class="legal-title">Registro de pausas y descansos</div>
+            <div class="legal-desc">Las pausas deben registrarse. Descanso mínimo: 15 min en jornadas de más de 6 horas (trabajadores mayores de edad).</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon ok">✓</div>
+          <div>
+            <div class="legal-title">Conservación 4 años</div>
+            <div class="legal-desc">Los registros deben conservarse 4 años y estar disponibles para trabajadores, sus representantes y la Inspección de Trabajo.</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon ok">✓</div>
+          <div>
+            <div class="legal-title">Firma mensual bipartita</div>
+            <div class="legal-desc">El registro mensual debe ser firmado por la empresa y el trabajador/a. Puede ser digital con firma electrónica reconocida.</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon warn">!</div>
+          <div>
+            <div class="legal-title">Límite de horas extraordinarias</div>
+            <div class="legal-desc">Máximo 80 horas extra al año (ET art. 35). Deben registrarse y entregarse al trabajador/a con la nómina mensual.</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon warn">!</div>
+          <div>
+            <div class="legal-title">Descanso mínimo entre jornadas</div>
+            <div class="legal-desc">Mínimo 12 horas entre el fin de una jornada y el inicio de la siguiente (ET art. 34.3).</div>
+          </div>
+        </div>
+
+        <div class="legal-item">
+          <div class="legal-icon warn">!</div>
+          <div>
+            <div class="legal-title">Jornada máxima diaria y semanal</div>
+            <div class="legal-desc">Máximo 9 horas diarias ordinarias y 40 horas semanales de promedio anual. Menores de 18 años: máximo 8 horas diarias.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sanciones por incumplimiento (LISOS)</div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
+          La falta de registro horario está tipificada como infracción grave en la Ley de Infracciones
+          y Sanciones del Orden Social (LISOS). Las multas van desde <strong>625 €</strong> hasta
+          <strong>6.250 €</strong> por infracción grave. En casos de reincidencia o empresas con
+          muchos trabajadores las sanciones pueden ser muy elevadas.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <script>
+    let registros = JSON.parse(localStorage.getItem('rh_registros') || '[]');
+    let estadoActual = 'fuera';
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function getNow() {
+      const d = new Date();
+      return {
+        fecha: d.toLocaleDateString('es-ES'),
+        hora: pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()),
+        ts: d.getTime()
+      };
+    }
+
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent =
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      document.getElementById('clock-date').textContent =
+        d.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    setInterval(tick, 1000);
+    tick();
+
+    function showTab(id) {
+      const ids = ['fichar', 'registros', 'informe', 'legal'];
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ids[i] === id));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'registros') renderTabla();
+      if (id === 'informe') renderInforme();
+      if (id === 'legal') checkAlertasLegales();
+    }
+
+    function setEstado(estado) {
+      estadoActual = estado;
+      const badge = document.getElementById('estado-badge');
+      const texto = document.getElementById('estado-texto');
+      badge.className = 'status-badge';
+      if (estado === 'trabajando') { badge.classList.add('status-in'); texto.textContent = 'En jornada'; }
+      else if (estado === 'pausa') { badge.classList.add('status-break'); texto.textContent = 'En descanso'; }
+      else { badge.classList.add('status-out'); texto.textContent = 'Sin fichar'; }
+
+      document.getElementById('btn-entrada').disabled = estado !== 'fuera';
+      document.getElementById('btn-pausa').disabled = estado !== 'trabajando';
+      document.getElementById('btn-salida').disabled = estado !== 'trabajando';
+
+      const btnReanuda = document.getElementById('btn-reanuda');
+      const btnPausa = document.getElementById('btn-pausa');
+      if (estado === 'pausa') {
+        btnPausa.style.display = 'none';
+        btnReanuda.style.display = '';
+      } else {
+        btnPausa.style.display = '';
+        btnReanuda.style.display = 'none';
+      }
+    }
+
+    function fichar(tipo) {
+      const now = getNow();
+      const r = {
+        id: Date.now(),
+        tipo,
+        trabajador: document.getElementById('trabajador').value || 'Sin nombre',
+        dni: document.getElementById('dni').value || 'Sin DNI',
+        dpto: document.getElementById('dpto').value || '',
+        centro: document.getElementById('centro').value || '',
+        fecha: now.fecha,
+        hora: now.hora,
+        ts: now.ts
+      };
+      registros.push(r);
+      localStorage.setItem('rh_registros', JSON.stringify(registros));
+
+      if (tipo === 'entrada') setEstado('trabajando');
+      else if (tipo === 'pausa') setEstado('pausa');
+      else if (tipo === 'reanuda') setEstado('trabajando');
+      else if (tipo === 'salida') { setEstado('fuera'); checkJornadaHoy(); }
+
+      renderUltimoRegistro();
+    }
+
+    function tipoLabel(t) {
+      return { entrada: 'Entrada', pausa: 'Pausa', reanuda: 'Reanuda', salida: 'Salida' }[t] || t;
+    }
+
+    function renderUltimoRegistro() {
+      const hoy = new Date().toLocaleDateString('es-ES');
+      const hoyRegs = registros.filter(r => r.fecha === hoy).slice(-5).reverse();
+      const el = document.getElementById('ultimo-registro');
+      if (!hoyRegs.length) {
+        el.innerHTML = '<div class="empty-state">No hay fichajes hoy todavía.</div>';
+        return;
+      }
+      el.innerHTML = '<table><thead><tr><th>Hora</th><th>Tipo</th><th>Trabajador/a</th></tr></thead><tbody>' +
+        hoyRegs.map(r =>
+          `<tr>
+            <td><strong>${r.hora}</strong></td>
+            <td><span class="type-badge type-${r.tipo}">${tipoLabel(r.tipo)}</span></td>
+            <td style="font-size:12px;color:var(--text-secondary)">${r.trabajador}</td>
+          </tr>`
+        ).join('') + '</tbody></table>';
+    }
+
+    function renderTabla() {
+      const el = document.getElementById('tabla-registros');
+      if (!registros.length) {
+        el.innerHTML = '<div class="empty-state">No hay registros guardados.</div>';
+        return;
+      }
+      const sorted = [...registros].sort((a, b) => b.ts - a.ts).slice(0, 200);
+      el.innerHTML = '<table><thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Trabajador/a</th><th>Centro</th></tr></thead><tbody>' +
+        sorted.map(r =>
+          `<tr>
+            <td>${r.fecha}</td>
+            <td><strong>${r.hora}</strong></td>
+            <td><span class="type-badge type-${r.tipo}">${tipoLabel(r.tipo)}</span></td>
+            <td>${r.trabajador}</td>
+            <td style="font-size:12px;color:var(--text-secondary)">${r.centro}</td>
+          </tr>`
+        ).join('') + '</tbody></table>';
+    }
+
+    function renderInforme() {
+      const now = new Date();
+      const mesActual = now.getMonth();
+      const anioActual = now.getFullYear();
+      document.getElementById('mes-nombre').textContent =
+        now.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+      const regsDelMes = registros.filter(r => {
+        const parts = r.fecha.split('/');
+        if (parts.length < 3) return false;
+        return parseInt(parts[1]) - 1 === mesActual && parseInt(parts[2]) === anioActual;
+      });
+
+      const diasSet = new Set(regsDelMes.map(r => r.fecha));
+      const dias = diasSet.size;
+      let totalMin = 0;
+      let extraMin = 0;
+
+      diasSet.forEach(fecha => {
+        const dayRegs = regsDelMes.filter(r => r.fecha === fecha).sort((a, b) => a.ts - b.ts);
+        const entrada = dayRegs.find(r => r.tipo === 'entrada');
+        const salida = [...dayRegs].reverse().find(r => r.tipo === 'salida');
+        if (entrada && salida) {
+          let diffMin = (salida.ts - entrada.ts) / 60000;
+          let pausaMin = 0;
+          let pausaStart = null;
+          dayRegs.forEach(r => {
+            if (r.tipo === 'pausa') pausaStart = r.ts;
+            if (r.tipo === 'reanuda' && pausaStart) {
+              pausaMin += (r.ts - pausaStart) / 60000;
+              pausaStart = null;
+            }
+          });
+          diffMin -= pausaMin;
+          totalMin += diffMin;
+          if (diffMin > 480) extraMin += diffMin - 480;
+        }
+      });
+
+      document.getElementById('m-dias').textContent = dias;
+      document.getElementById('m-horas').textContent =
+        Math.floor(totalMin / 60) + 'h ' + Math.round(totalMin % 60) + 'm';
+      document.getElementById('m-extra').textContent =
+        Math.floor(extraMin / 60) + 'h ' + Math.round(extraMin % 60) + 'm';
+
+      const el = document.getElementById('resumen-contenido');
+      if (!dias) { el.innerHTML = '<div class="empty-state">Sin datos para este mes.</div>'; return; }
+
+      const promDia = totalMin / dias;
+      el.innerHTML = `
+        <div class="resumen-row"><span>Días con registro</span><span>${dias}</span></div>
+        <div class="resumen-row"><span>Total horas trabajadas</span><span>${Math.floor(totalMin / 60)}h ${Math.round(totalMin % 60)}m</span></div>
+        <div class="resumen-row"><span>Promedio diario</span><span>${Math.floor(promDia / 60)}h ${Math.round(promDia % 60)}m</span></div>
+        <div class="resumen-row">
+          <span>Horas extraordinarias</span>
+          <span style="color:${extraMin > 0 ? 'var(--text-danger)' : 'var(--text-success)'}">
+            ${Math.floor(extraMin / 60)}h ${Math.round(extraMin % 60)}m
+          </span>
+        </div>
+        <div class="resumen-row"><span>Estado cumplimiento</span><span style="color:var(--text-success)">Registrado</span></div>
+      `;
+    }
+
+    function checkJornadaHoy() {
+      const hoy = new Date().toLocaleDateString('es-ES');
+      const dayRegs = registros.filter(r => r.fecha === hoy).sort((a, b) => a.ts - b.ts);
+      const entrada = dayRegs.find(r => r.tipo === 'entrada');
+      const salida = [...dayRegs].reverse().find(r => r.tipo === 'salida');
+      const alertEl = document.getElementById('alerta-horas');
+      alertEl.innerHTML = '';
+      if (entrada && salida) {
+        let diffMin = (salida.ts - entrada.ts) / 60000;
+        let pausaMin = 0;
+        let pausaStart = null;
+        dayRegs.forEach(r => {
+          if (r.tipo === 'pausa') pausaStart = r.ts;
+          if (r.tipo === 'reanuda' && pausaStart) {
+            pausaMin += (r.ts - pausaStart) / 60000;
+            pausaStart = null;
+          }
+        });
+        const netMin = diffMin - pausaMin;
+        if (netMin > 540) {
+          alertEl.innerHTML = `<div class="alerta alerta-danger">La jornada de hoy supera las 9 horas ordinarias máximas. Verifique si son horas extraordinarias y regístrelas correctamente.</div>`;
+        } else if (netMin > 360 && pausaMin < 15) {
+          alertEl.innerHTML = `<div class="alerta">Jornada superior a 6 horas sin pausa registrada. La ley obliga a un descanso mínimo de 15 minutos (ET art. 34.4).</div>`;
+        }
+      }
+    }
+
+    function checkAlertasLegales() {
+      const el = document.getElementById('alertas-legales');
+      const hoy = new Date().toLocaleDateString('es-ES');
+      const dayRegs = registros.filter(r => r.fecha === hoy);
+      const alerts = [];
+      if (!dayRegs.length) alerts.push('Hoy no hay ningún fichaje registrado todavía.');
+      if (!registros.length) alerts.push('No hay registros históricos. Recuerda que la empresa debe mantener los registros 4 años.');
+      el.innerHTML = alerts.map(m => `<div class="alerta">${m}</div>`).join('');
+    }
+
+    function limpiarRegistros() {
+      if (confirm('¿Eliminar todos los registros? Esta acción no se puede deshacer.')) {
+        registros = [];
+        localStorage.setItem('rh_registros', '[]');
+        renderTabla();
+      }
+    }
+
+    function exportarCSV() {
+      const headers = 'Fecha,Hora,Tipo,Trabajador,DNI,Departamento,Centro\n';
+      const rows = registros.map(r =>
+        `${r.fecha},${r.hora},${tipoLabel(r.tipo)},"${r.trabajador}",${r.dni},"${r.dpto}","${r.centro}"`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + headers + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'registro_horario_' + new Date().toISOString().slice(0,7) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderUltimoRegistro();
+  </script>
+</body>
+</html>
